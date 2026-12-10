@@ -142,7 +142,7 @@
         },
 
         reset: function () {
-            var mythis = this;
+            const mythis = this;
             mythis.fire('iron-signal', {name: 'closeloading'});
             this.set('newinfo', {});
             setTimeout(function() {
@@ -151,14 +151,14 @@
         },
 
         sendlocal: function () {
-            var user = this.newinfo;
+            const user = this.newinfo;
             this.reset();
             this.fire('iron-signal', {name: 'updateuser', data: user});
         },
 
         sendlogin: function () {
-            var mythis = this;
-            var user = this.newinfo;
+            const mythis = this;
+            const user = this.newinfo;
 
             if (!user.username || !user.password) {
                 mythis.set('options', {});
@@ -184,8 +184,8 @@
                     }, 500);
                 })
                 .catch(function (err) {
-                    var errmessage = App.translate("login_error");
-                    if (err.syscall === "getaddrinfo") {
+                    let errmessage = App.translate("login_error");
+                    if (!err || !err.status) {
                         errmessage = App.translate("connection_error");
                     } else if (err.status === 404) {
                         errmessage = App.translate("bad_user");
