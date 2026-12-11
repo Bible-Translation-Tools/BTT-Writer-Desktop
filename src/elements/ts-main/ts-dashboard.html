@@ -978,7 +978,7 @@
                   err = err || '';
                   let errorMessage;
 
-                  if (err.syscall === "getaddrinfo") {
+                  if (App.userManager.isNetworkError(err)) {
                       errorMessage = App.translate("connection_error");
                   } else if (err.status === 401) {
                       errorMessage = App.translate("cannot_upload_whithout_account");

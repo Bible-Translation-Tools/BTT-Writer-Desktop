@@ -7,6 +7,27 @@ const _ = require('lodash'),
     utils = require('../js/lib/utils');
 
 
+/**
+ * Tells whether a rejection from the gogs client means the server could not be reached.
+ * gogs-client-fork rejects with the HTTP response when the server answered. When it did not,
+ * depending on the client version it rejects with the axios error (no response) or with
+ * {status: 0, code, message}. Node and git errors carry syscall 'getaddrinfo' when DNS fails.
+ * @param err the rejection value
+ * @return {boolean} true for network failures; false for HTTP errors, bugs and missing values
+ */
+function isNetworkError(err) {
+    if (!err || typeof err !== 'object') {
+        return false;
+    }
+    if (err.status === 0) {
+        return true;
+    }
+    if (err.isAxiosError && !err.response) {
+        return true;
+    }
+    return err.syscall === 'getaddrinfo';
+}
+
 function UserManager(server, userAgent, translate) {
 
     const apiUrl = server + '/api/v1';
@@ -88,6 +109,8 @@ function UserManager(server, userAgent, translate) {
     };
 
     return {
+
+        isNetworkError: isNetworkError,
 
         login: function (userObj) {
             return api.getUser(userObj, null).then(function (user) {
@@ -210,3 +233,4 @@ function UserManager(server, userAgent, translate) {
 }
 
 module.exports.UserManager = UserManager;
+module.exports.isNetworkError = isNetworkError;
