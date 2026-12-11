@@ -116,3 +116,33 @@ describe('UserManager', () => {
         });
     });
 });
+
+describe('isNetworkError', () => {
+    const { isNetworkError } = require('../src/js/user');
+
+    it('detects an axios error with no response (gogs-client-fork rejecting with the error)', () => {
+        const err = Object.assign(new Error('Network Error'), { isAxiosError: true, request: {} });
+        expect(isNetworkError(err)).toBe(true);
+    });
+
+    it('detects a {status: 0} rejection (gogs-client-fork rejecting with a sanitized object)', () => {
+        expect(isNetworkError({ status: 0, data: null, code: 'ERR_NETWORK', message: 'Network Error' })).toBe(true);
+    });
+
+    it('detects a DNS failure from node or git', () => {
+        expect(isNetworkError({ syscall: 'getaddrinfo', code: 'ENOTFOUND' })).toBe(true);
+    });
+
+    it('rejects HTTP error responses', () => {
+        expect(isNetworkError({ status: 401, data: {} })).toBe(false);
+        expect(isNetworkError({ status: 404, data: {} })).toBe(false);
+        expect(isNetworkError({ isAxiosError: true, response: { status: 500 } })).toBe(false);
+    });
+
+    it('rejects code errors and missing values', () => {
+        expect(isNetworkError(new TypeError("Cannot read properties of undefined (reading 'id')"))).toBe(false);
+        expect(isNetworkError(undefined)).toBe(false);
+        expect(isNetworkError(null)).toBe(false);
+        expect(isNetworkError('')).toBe(false);
+    });
+});

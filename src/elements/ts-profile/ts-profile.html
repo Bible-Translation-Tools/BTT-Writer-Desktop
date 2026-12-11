@@ -185,7 +185,8 @@
                 })
                 .catch(function (err) {
                     let errmessage = App.translate("login_error");
-                    if (!err || !err.status) {
+                    // gogs-client-fork 0.7.1 and older reject with undefined when there is no response
+                    if (!err || App.userManager.isNetworkError(err)) {
                         errmessage = App.translate("connection_error");
                     } else if (err.status === 404) {
                         errmessage = App.translate("bad_user");
