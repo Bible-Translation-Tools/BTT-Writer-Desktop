@@ -505,7 +505,10 @@
 
       deleteCorruptProject: function (projectmeta) {
           const mythis = this;
-          App.projectsManager.backupProject(projectmeta.projectDir)
+          const targetDir = App.configurator.getValue('targetTranslationsDir');
+          const projectDir = projectmeta.projectDir || App.utils.makeProjectPaths(targetDir, projectmeta).projectDir;
+
+          App.projectsManager.backupProject(projectDir)
               .then(function () {
                   return App.projectsManager.deleteTargetTranslation(projectmeta)
               })

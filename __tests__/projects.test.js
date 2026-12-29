@@ -11,7 +11,7 @@ global._ = require('lodash');
 // 2. Setup Mocks
 // This will automatically use __mocks__/lodash.js
 jest.mock('lodash');
-jest.mock('trash');
+jest.mock('../src/js/lib/trash', () => jest.fn().mockResolvedValue());
 jest.mock('archiver');
 jest.mock('fs');
 // Uses __mocks__/local-utils.js
@@ -37,7 +37,7 @@ describe('ProjectsManager', () => {
         jest.clearAllMocks();
 
         mockUtils = require('../src/js/lib/utils');
-        mockTrash = require('trash');
+        mockTrash = require('../src/js/lib/trash');
 
         mockDataManager = {
             getProjectName: jest.fn().mockReturnValue('Genesis'),

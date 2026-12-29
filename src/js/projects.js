@@ -4,7 +4,7 @@ const _ = require('lodash'),
     path = require('path'),
     utils = require('../js/lib/utils'),
     AdmZip = require("adm-zip"),
-    trash = require('trash');
+    trash = require('../js/lib/trash');
 
 function ProjectsManager(dataManager, configurator, reporter, git, migrator, translate) {
 
